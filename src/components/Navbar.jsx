@@ -48,7 +48,7 @@ export default function Navbar() {
               <div className={`absolute inset-0 rounded-xl ${isDark ? 'bg-gradient-to-br from-neon-blue to-neon-purple' : 'bg-gradient-to-br from-indigo-500 to-purple-500'} blur-lg opacity-0 group-hover:opacity-50 transition-opacity duration-500`} />
             </div>
             <span className={`font-outfit font-bold text-xl tracking-wider ${isDark ? 'text-white' : 'text-gray-900'}`}>
-              WIRE <span className={`${isDark ? 'text-neon-blue' : 'text-indigo-600'}`}>CREATION</span>
+              Yr <span className={`${isDark ? 'text-neon-blue' : 'text-indigo-600'}`}>CREATION</span>
             </span>
           </motion.a>
 

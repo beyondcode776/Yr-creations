@@ -1,31 +1,33 @@
-import { createContext, useContext, useState, useEffect } from 'react'
+import { createContext, useEffect, useState } from "react";
 
-const ThemeContext = createContext()
+export const ThemeContext = createContext();
 
-export function ThemeProvider({ children }) {
-  const [isDark, setIsDark] = useState(() => {
-    const saved = localStorage.getItem('wire-creation-theme')
-    return saved ? saved === 'dark' : true
-  })
+export const ThemeProvider = ({ children }) => {
+  const [theme, setTheme] = useState("dark");
 
   useEffect(() => {
-    localStorage.setItem('wire-creation-theme', isDark ? 'dark' : 'light')
-    if (isDark) {
-      document.documentElement.classList.add('dark')
-      document.body.classList.remove('light-mode')
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme) {
+      setTheme(savedTheme);
+      document.documentElement.classList.add(savedTheme);
     } else {
-      document.documentElement.classList.remove('dark')
-      document.body.classList.add('light-mode')
+      document.documentElement.classList.add("dark");
     }
-  }, [isDark])
+  }, []);
 
-  const toggleTheme = () => setIsDark(prev => !prev)
+  const toggleTheme = () => {
+    const newTheme = theme === "dark" ? "light" : "dark";
+
+    setTheme(newTheme);
+    localStorage.setItem("theme", newTheme);
+
+    document.documentElement.classList.remove(theme);
+    document.documentElement.classList.add(newTheme);
+  };
 
   return (
-    <ThemeContext.Provider value={{ isDark, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
-  )
-}
-
-export const useTheme = () => useContext(ThemeContext)
+  );
+};
