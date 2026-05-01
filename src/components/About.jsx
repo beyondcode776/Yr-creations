@@ -42,7 +42,8 @@ const values = [
 ]
 
 export default function About() {
-  const { isDark } = useTheme()
+  const { theme } = useTheme()
+  const isDark = theme === 'dark'
 
   return (
     <section id="about" className={`relative py-32 px-6 overflow-hidden ${

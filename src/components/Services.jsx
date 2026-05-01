@@ -33,7 +33,8 @@ const services = [
 ]
 
 export default function Services() {
-  const { isDark } = useTheme()
+  const { theme } = useTheme()
+  const isDark = theme === 'dark'
 
   return (
     <section id="services" className={`relative py-32 px-6 ${isDark ? 'bg-dark' : 'bg-light-bg'}`}>
