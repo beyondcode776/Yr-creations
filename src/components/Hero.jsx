@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useTheme } from "../context/ThemeContext";
 
 /* ─── Sparkle star SVG ─── */
 function Sparkle({ x, y, delay, size = 16 }) {
@@ -112,9 +111,7 @@ const dots = Array.from({ length: 30 }, (_, i) => ({
    6. Final combined logo + CTAs (6s)
    ═══════════════════════════════════════════════════════════════ */
 
-export default function Hero() {
-  const { theme } = useTheme();
-  const isDark = theme === "dark";
+export default function Hero({ openBooking }) {
   const [step, setStep] = useState(0);
   const [typed, setTyped] = useState("");
   const WORD = "CREATIONS";
@@ -173,16 +170,14 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      className={`relative min-h-screen flex items-center justify-center overflow-hidden ${
-        isDark ? "bg-[#04040a]" : "bg-[#f5f3ff]"
-      }`}
+      className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#04040a]"
     >
       {/* ── Film strips on both edges ── */}
       {["left-0", "right-0"].map((side) => (
         <div
           key={side}
           className={`absolute top-0 ${side} h-full flex flex-col items-center pointer-events-none z-0 overflow-hidden`}
-          style={{ opacity: isDark ? 0.15 : 0.07, width: 32 }}
+          style={{ opacity: 0.15, width: 32 }}
         >
           {Array.from({ length: 40 }).map((_, i) => (
             <div key={i} style={{ width: 28, height: 22, background: "white", borderRadius: 2, margin: "3px 0", flexShrink: 0 }} />
@@ -220,9 +215,7 @@ export default function Hero() {
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          backgroundImage: isDark
-            ? "linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px)"
-            : "linear-gradient(rgba(0,0,0,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,0.03) 1px,transparent 1px)",
+          backgroundImage: "linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px)",
           backgroundSize: "50px 50px",
         }}
       />
@@ -291,7 +284,7 @@ export default function Hero() {
                     WebkitBackgroundClip: "text",
                     WebkitTextFillColor: "transparent",
                     backgroundClip: "text",
-                    filter: isDark ? "drop-shadow(0 0 40px rgba(168,85,247,0.35))" : "none",
+                    filter: "drop-shadow(0 0 40px rgba(168,85,247,0.35))",
                   }}
                 >
                   {ch}
@@ -345,10 +338,10 @@ export default function Hero() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.3 }}
-                className={`text-lg md:text-xl max-w-lg text-center leading-relaxed mt-4 ${isDark ? "text-gray-400" : "text-gray-500"}`}
+                className="text-lg md:text-xl max-w-lg text-center leading-relaxed mt-4 text-gray-400"
               >
                 We don't just shoot —{" "}
-                <span className={`font-semibold ${isDark ? "text-white" : "text-gray-900"}`}>
+                <span className="font-semibold text-white">
                   we craft cinematic experiences
                 </span>{" "}
                 that last forever.
@@ -371,14 +364,12 @@ export default function Hero() {
                   </svg>
                   View Our Work
                 </a>
-                <a
-                  href="#contact"
-                  className={`inline-flex items-center gap-2 px-7 py-3.5 rounded-full font-semibold text-sm border-2 hover:scale-105 transition-all duration-300 ${
-                    isDark ? "border-white/20 text-white hover:bg-white/5" : "border-gray-300 text-gray-800 hover:bg-gray-50"
-                  }`}
+                <button
+                  onClick={() => openBooking()}
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full font-semibold text-sm border-2 border-white/20 text-white hover:bg-white/5 hover:scale-105 transition-all duration-300"
                 >
-                  Get In Touch
-                </a>
+                  Let's Shoot 🎬
+                </button>
               </motion.div>
 
               {/* Mini stats */}
@@ -386,7 +377,7 @@ export default function Hero() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.8 }}
-                className={`mt-12 flex gap-10 pt-8 border-t ${isDark ? "border-white/10" : "border-gray-200"}`}
+                className="mt-12 flex gap-10 pt-8 border-t border-white/10"
               >
                 {[
                   ["4+", "Projects"],
@@ -405,7 +396,7 @@ export default function Hero() {
                     >
                       {n}
                     </div>
-                    <div className={`text-xs tracking-widest uppercase mt-0.5 ${isDark ? "text-gray-500" : "text-gray-400"}`}>{l}</div>
+                    <div className="text-xs tracking-widest uppercase mt-0.5 text-gray-500">{l}</div>
                   </div>
                 ))}
               </motion.div>

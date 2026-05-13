@@ -6,14 +6,14 @@ import Services from '../components/Services'
 import Team from '../components/Team'
 import Contact from '../components/Contact'
 
-export default function Home() {
+export default function Home({ openBooking }) {
   return (
     <main className="relative">
-      <Navbar />
-      <Hero />
+      <Navbar openBooking={openBooking} />
+      <Hero openBooking={openBooking} />
       <Work />
       <About />
-      <Services />
+      <Services openBooking={openBooking} />
       <Team />
       <Contact />
     </main>

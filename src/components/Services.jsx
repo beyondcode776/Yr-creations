@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
-import { useTheme } from '../context/ThemeContext'
+
+const WHATSAPP = "918178940931"
 
 const services = [
   {
@@ -32,16 +33,11 @@ const services = [
   },
 ]
 
-export default function Services() {
-  const { theme } = useTheme()
-  const isDark = theme === 'dark'
-
+export default function Services({ openBooking }) {
   return (
-    <section id="services" className={`relative py-32 px-6 ${isDark ? 'bg-dark' : 'bg-light-bg'}`}>
+    <section id="services" className="relative py-32 px-6 bg-dark">
       {/* Background decoration */}
-      <div className={`absolute top-0 right-0 w-[600px] h-[600px] rounded-full blur-[200px] pointer-events-none ${
-        isDark ? 'bg-neon-blue/5' : 'bg-indigo-100/30'
-      }`} />
+      <div className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full blur-[200px] pointer-events-none bg-neon-blue/5" />
 
       <div className="max-w-7xl mx-auto relative z-10">
         {/* Section Header */}
@@ -52,18 +48,14 @@ export default function Services() {
           transition={{ duration: 0.8 }}
           className="mb-20 text-center"
         >
-          <span className={`text-sm font-medium tracking-widest uppercase ${
-            isDark ? 'text-neon-blue' : 'text-indigo-600'
-          }`}>
+          <span className="text-sm font-medium tracking-widest uppercase text-neon-blue">
             What We Do
           </span>
-          <h2 className={`font-outfit font-bold text-4xl sm:text-5xl md:text-6xl mt-4 tracking-tight ${
-            isDark ? 'text-white' : 'text-gray-900'
-          }`}>
+          <h2 className="font-outfit font-bold text-4xl sm:text-5xl md:text-6xl mt-4 tracking-tight text-white">
             Our
             <span className="bg-gradient-to-r from-neon-blue to-neon-purple bg-clip-text text-transparent"> Services</span>
           </h2>
-          <p className={`mt-4 text-lg max-w-2xl mx-auto ${isDark ? 'text-gray-500' : 'text-gray-500'}`}>
+          <p className="mt-4 text-lg max-w-2xl mx-auto text-gray-500">
             From concept to screen, we offer comprehensive production services tailored to bring your vision to life.
           </p>
         </motion.div>
@@ -78,11 +70,7 @@ export default function Services() {
               viewport={{ once: true, margin: '-50px' }}
               transition={{ duration: 0.6, delay: i * 0.1 }}
             >
-              <div className={`group relative rounded-2xl p-8 md:p-10 transition-all duration-500 hover:-translate-y-1 overflow-hidden ${
-                isDark
-                  ? 'bg-white/[0.02] border border-white/5 hover:border-white/10'
-                  : 'bg-white border border-gray-200 hover:border-gray-300 hover:shadow-xl'
-              }`}>
+              <div className="group relative rounded-2xl p-8 md:p-10 transition-all duration-500 hover:-translate-y-1 overflow-hidden bg-white/[0.02] border border-white/5 hover:border-white/10">
                 {/* Gradient accent on hover */}
                 <div className={`absolute top-0 left-0 w-1 h-full bg-gradient-to-b ${service.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-l-2xl`} />
 
@@ -94,14 +82,10 @@ export default function Services() {
 
                   {/* Content */}
                   <div className="flex-grow">
-                    <h3 className={`font-outfit font-bold text-2xl md:text-3xl ${
-                      isDark ? 'text-white' : 'text-gray-900'
-                    }`}>
+                    <h3 className="font-outfit font-bold text-2xl md:text-3xl text-white">
                       {service.title}
                     </h3>
-                    <p className={`mt-3 text-sm md:text-base leading-relaxed max-w-2xl ${
-                      isDark ? 'text-gray-500' : 'text-gray-500'
-                    }`}>
+                    <p className="mt-3 text-sm md:text-base leading-relaxed max-w-2xl text-gray-500">
                       {service.description}
                     </p>
                   </div>
@@ -111,27 +95,26 @@ export default function Services() {
                     {service.features.map((feature) => (
                       <span
                         key={feature}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
-                          isDark
-                            ? 'bg-white/5 text-gray-400'
-                            : 'bg-gray-100 text-gray-600'
-                        }`}
+                        className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/5 text-gray-400"
                       >
                         {feature}
                       </span>
                     ))}
                   </div>
 
-                  {/* Arrow */}
-                  <div className={`hidden md:flex items-center justify-center w-12 h-12 rounded-full shrink-0 transition-all duration-500 ${
-                    isDark
-                      ? 'bg-white/5 text-gray-600 group-hover:bg-white/10 group-hover:text-white'
-                      : 'bg-gray-100 text-gray-400 group-hover:bg-gray-200 group-hover:text-gray-900'
-                  }`}>
-                    <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                    </svg>
-                  </div>
+                  {/* Book Now button */}
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.97 }}
+                    onClick={() => openBooking(service.title)}
+                    className="shrink-0 px-6 py-3 rounded-full text-sm font-bold text-white transition-all duration-300"
+                    style={{
+                      background: "linear-gradient(135deg, #a855f7, #3b82f6)",
+                      boxShadow: "0 0 20px rgba(168,85,247,0.25)",
+                    }}
+                  >
+                    Book Now
+                  </motion.button>
                 </div>
               </div>
             </motion.div>

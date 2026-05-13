@@ -1,91 +1,141 @@
-import { useContext, useEffect, useState, useRef } from "react";
-import { ThemeContext } from "../context/ThemeContext";
+import { useEffect, useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import ProfilePanel from "./ProfilePanel";
 
 const navLinks = [
-  { label: "Work", href: "#work" },
-  { label: "About",     href: "#about"     },
-  { label: "Services",  href: "#services"  },
-  { label: "Team",      href: "#team"      },
-  { label: "Contact",   href: "#contact"   },
+  { label: "Work",     href: "#work"     },
+  { label: "About",    href: "#about"    },
+  { label: "Services", href: "#services" },
+  { label: "Team",     href: "#team"     },
+  { label: "Contact",  href: "#contact"  },
 ];
 
-/* ── SVG Sun icon ── */
-function SunIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" className="w-4 h-4">
-      <circle cx="12" cy="12" r="5"/>
-      <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
-    </svg>
-  );
+/* ── Auth helpers ── */
+function getCurrentUser() { return localStorage.getItem("yr_current_user") || null; }
+function getUsers() {
+  try { return JSON.parse(localStorage.getItem("yr_users") || "{}"); } catch { return {}; }
 }
 
-/* ── SVG Moon icon ── */
-function MoonIcon() {
+/* ── Real YR Creations logo ── */
+function Logo() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" className="w-4 h-4">
-      <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
-    </svg>
-  );
-}
-
-/* ── Film-reel logo ── */
-function Logo({ isDark }) {
-  return (
-    <a href="#" className="flex items-center gap-2.5 group select-none">
-      <div className="relative w-9 h-9 flex-shrink-0">
-        <svg viewBox="0 0 36 36" fill="none" className="w-full h-full">
-          <circle cx="18" cy="18" r="16" stroke="url(#ng)" strokeWidth="2"/>
-          <circle cx="18" cy="18" r="5" fill="url(#ng)"/>
-          {[0,60,120,180,240,300].map((a,i)=>{
-            const r=(a*Math.PI)/180;
-            return <circle key={i} cx={18+10.5*Math.cos(r)} cy={18+10.5*Math.sin(r)} r="2.5" fill="url(#ng)"/>;
-          })}
-          <defs>
-            <linearGradient id="ng" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#a855f7"/><stop offset="1" stopColor="#3b82f6"/>
-            </linearGradient>
-          </defs>
-        </svg>
-        <div className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-          style={{boxShadow:"0 0 16px rgba(168,85,247,0.7)"}}/>
+    <a href="#" className="flex items-center gap-3 group select-none">
+      {/* Logo image */}
+      <div className="relative flex-shrink-0 transition-all duration-300 group-hover:scale-105">
+        <img
+          src="/yrcreations.png"
+          alt="YR Creations"
+          className="h-10 w-10 object-contain rounded-full"
+          style={{
+            filter: "brightness(1.1) drop-shadow(0 0 8px rgba(168,85,247,0.4))",
+          }}
+        />
+        <div
+          className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+          style={{ boxShadow: "0 0 18px rgba(168,85,247,0.6)" }}
+        />
       </div>
-      <div className="leading-none">
-        <span className="block text-xl font-black tracking-wider"
-          style={{background:"linear-gradient(90deg,#a855f7,#3b82f6)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",backgroundClip:"text"}}>
-          YR
+      {/* Brand name */}
+      <div className="leading-none hidden sm:block">
+        <span
+          className="block text-lg font-black tracking-wide"
+          style={{
+            background: "linear-gradient(90deg,#a855f7,#3b82f6)",
+            WebkitBackgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+            backgroundClip: "text",
+          }}
+        >
+          YR Creations
         </span>
-        <span className={`block text-[8px] font-bold tracking-[0.32em] uppercase ${isDark?"text-gray-500":"text-gray-400"}`}>
-          CREATIONS
+        <span className="block text-[8px] font-semibold tracking-[0.3em] uppercase text-gray-500 mt-0.5">
+          Yours Vision, Our Creation
         </span>
       </div>
     </a>
   );
 }
 
-export default function Navbar() {
-  const { theme, toggleTheme } = useContext(ThemeContext);
-  const isDark = theme === "dark";
+/* ── User avatar button ── */
+function UserButton({ onClick, email, users }) {
+  const user = email ? users[email] : null;
+  const initials = user?.name
+    ? user.name.split(" ").map(w => w[0]).join("").toUpperCase().slice(0, 2)
+    : email?.[0]?.toUpperCase() || null;
+
+  return (
+    <motion.button
+      onClick={onClick}
+      whileHover={{ scale: 1.08 }}
+      whileTap={{ scale: 0.95 }}
+      title={email ? `Logged in as ${email}` : "Log in"}
+      className="relative w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300 overflow-hidden"
+      style={{
+        background: email
+          ? user?.avatar
+            ? "transparent"
+            : "linear-gradient(135deg, #06b6d4, #a855f7)"
+          : "rgba(255,255,255,0.08)",
+        border: email ? "2px solid rgba(6,182,212,0.6)" : "2px solid rgba(255,255,255,0.15)",
+        boxShadow: email ? "0 0 14px rgba(6,182,212,0.35)" : "none",
+      }}
+    >
+      {email ? (
+        user?.avatar
+          ? <img src={user.avatar} alt="avatar" className="w-full h-full object-cover" />
+          : <span className="text-white text-xs font-black">{initials}</span>
+      ) : (
+        /* Person icon when not logged in */
+        <svg className="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+        </svg>
+      )}
+      {/* Online dot when logged in */}
+      {email && (
+        <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-green-400 border-2 border-black" />
+      )}
+    </motion.button>
+  );
+}
+
+export default function Navbar({ openBooking }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [active, setActive] = useState("");
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [currentUser, setCurrentUser] = useState(() => getCurrentUser());
+  const [users, setUsers] = useState(() => getUsers());
   const lastY = useRef(0);
 
-  /* ── Scroll-aware hide/show ── */
+  /* ── Listen for auth changes (from BookingModal / ProfilePanel) ── */
+  useEffect(() => {
+    const sync = () => {
+      setCurrentUser(getCurrentUser());
+      setUsers(getUsers());
+    };
+    window.addEventListener("yr-auth-change", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("yr-auth-change", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  /* ── Scroll behaviour ── */
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
       setIsScrolled(y > 40);
-      if (y > lastY.current && y > 100) setHidden(true);   // scrolling down → hide
-      else if (y < lastY.current) setHidden(false);         // scrolling up  → show
+      if (y > lastY.current && y > 100) setHidden(true);
+      else if (y < lastY.current) setHidden(false);
       lastY.current = y;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  /* ── Active section tracker ── */
+  /* ── Active section ── */
   useEffect(() => {
     const ids = navLinks.map(l => l.href.slice(1));
     const obs = new IntersectionObserver(
@@ -97,81 +147,120 @@ export default function Navbar() {
   }, []);
 
   const bg = isScrolled
-    ? isDark ? "bg-black/70 backdrop-blur-xl border-b border-white/5 shadow-lg"
-              : "bg-white/75 backdrop-blur-xl border-b border-gray-200/60 shadow-sm"
+    ? "bg-black/70 backdrop-blur-xl border-b border-white/5 shadow-lg"
     : "bg-transparent";
 
+  const handleUserClick = () => {
+    if (currentUser) {
+      setProfileOpen(true);
+    } else {
+      openBooking(); // open login modal
+    }
+  };
+
   return (
-    <motion.header
-      animate={{ y: hidden ? "-100%" : "0%" }}
-      transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
-      className={`fixed top-0 left-0 z-50 w-full transition-all duration-300 py-4 ${bg}`}
-    >
-      <nav className="max-w-7xl mx-auto px-6 flex items-center justify-between relative">
-        {/* Logo */}
-        <Logo isDark={isDark}/>
+    <>
+      <motion.header
+        animate={{ y: hidden ? "-100%" : "0%" }}
+        transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
+        className={`fixed top-0 left-0 z-50 w-full transition-all duration-300 py-4 ${bg}`}
+      >
+        <nav className="max-w-7xl mx-auto px-6 flex items-center justify-between relative">
+          <Logo />
 
-        {/* Center links */}
-        <div className="hidden md:flex items-center gap-1">
-          {navLinks.map(link => {
-            const isAct = active === link.href.slice(1);
-            return (
-              <a key={link.label} href={link.href}
-                className={`relative px-4 py-2 text-sm font-medium rounded-full transition-colors duration-200 ${isAct ? (isDark?"text-white":"text-gray-900") : (isDark?"text-gray-400 hover:text-white":"text-gray-500 hover:text-gray-900")}`}>
-                {isAct && (
-                  <motion.span layoutId="pill" className={`absolute inset-0 rounded-full ${isDark?"bg-white/10":"bg-gray-100"}`}
-                    transition={{ type:"spring", stiffness:380, damping:30 }}/>
-                )}
-                <span className="relative z-10">{link.label}</span>
-              </a>
-            );
-          })}
-        </div>
+          {/* Center links */}
+          <div className="hidden md:flex items-center gap-1">
+            {navLinks.map(link => {
+              const isAct = active === link.href.slice(1);
+              return (
+                <a key={link.label} href={link.href}
+                  className={`relative px-4 py-2 text-sm font-medium rounded-full transition-colors duration-200 ${isAct ? "text-white" : "text-gray-400 hover:text-white"}`}>
+                  {isAct && (
+                    <motion.span layoutId="pill" className="absolute inset-0 rounded-full bg-white/10"
+                      transition={{ type:"spring", stiffness:380, damping:30 }}/>
+                  )}
+                  <span className="relative z-10">{link.label}</span>
+                </a>
+              );
+            })}
+          </div>
 
-        {/* Right side */}
-        <div className="flex items-center gap-3">
-          {/* Theme toggle — SVG icons */}
-          <button onClick={toggleTheme} aria-label="Toggle theme"
-            className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110 ${isDark?"bg-white/10 text-yellow-300 hover:bg-white/20":"bg-gray-100 text-gray-700 hover:bg-gray-200"}`}>
-            {isDark ? <SunIcon/> : <MoonIcon/>}
-          </button>
+          {/* Right side */}
+          <div className="flex items-center gap-3">
 
-          {/* CTA */}
-          <a href="#contact"
-            className="hidden md:inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-white hover:scale-105 hover:shadow-lg transition-all duration-300"
-            style={{background:"linear-gradient(135deg,#a855f7,#3b82f6)"}}>
-            Let's Shoot
-          </a>
+            {/* ── Profile / Login button ── */}
+            <UserButton
+              onClick={handleUserClick}
+              email={currentUser}
+              users={users}
+            />
 
-          {/* Hamburger */}
-          <button onClick={() => setMobileOpen(!mobileOpen)} aria-label="Menu"
-            className={`md:hidden w-9 h-9 rounded-full flex items-center justify-center ${isDark?"bg-white/10":"bg-gray-100"}`}>
-            <div className="flex flex-col gap-1.5 w-5">
-              {[0,1,2].map(i=>(
-                <span key={i} className={`block h-0.5 rounded transition-all duration-300 ${isDark?"bg-white":"bg-black"} ${i===0&&mobileOpen?"rotate-45 translate-y-2":""} ${i===1&&mobileOpen?"opacity-0":""} ${i===2&&mobileOpen?"-rotate-45 -translate-y-2":""}`}/>
-              ))}
-            </div>
-          </button>
-        </div>
+            {/* Let's Shoot CTA */}
+            <button
+              onClick={() => openBooking()}
+              className="hidden md:inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-white hover:scale-105 hover:shadow-lg transition-all duration-300"
+              style={{ background: "linear-gradient(135deg,#a855f7,#3b82f6)" }}
+            >
+              Let's Shoot
+            </button>
 
-        {/* Mobile menu */}
-        <AnimatePresence>
-          {mobileOpen && (
-            <motion.div initial={{opacity:0,y:-10}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-10}} transition={{duration:0.2}}
-              className={`absolute top-full left-0 right-0 mt-2 mx-4 rounded-2xl overflow-hidden ${isDark?"bg-black/90 border border-white/10":"bg-white/95 border border-gray-200"} backdrop-blur-xl shadow-2xl`}>
-              <div className="p-5 flex flex-col gap-1">
-                {navLinks.map((link,i)=>(
-                  <motion.a key={link.label} href={link.href} onClick={()=>setMobileOpen(false)}
-                    initial={{opacity:0,x:-16}} animate={{opacity:1,x:0}} transition={{delay:i*0.05}}
-                    className={`py-2.5 px-3 rounded-lg text-sm font-medium transition-colors ${isDark?"text-gray-300 hover:text-white hover:bg-white/5":"text-gray-600 hover:text-black hover:bg-gray-50"}`}>
-                    {link.label}
-                  </motion.a>
+            {/* Hamburger */}
+            <button onClick={() => setMobileOpen(!mobileOpen)} aria-label="Menu"
+              className="md:hidden w-9 h-9 rounded-full flex items-center justify-center bg-white/10">
+              <div className="flex flex-col gap-1.5 w-5">
+                {[0,1,2].map(i=>(
+                  <span key={i} className={`block h-0.5 rounded transition-all duration-300 bg-white ${i===0&&mobileOpen?"rotate-45 translate-y-2":""} ${i===1&&mobileOpen?"opacity-0":""} ${i===2&&mobileOpen?"-rotate-45 -translate-y-2":""}`}/>
                 ))}
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </nav>
-    </motion.header>
+            </button>
+          </div>
+
+          {/* Mobile menu */}
+          <AnimatePresence>
+            {mobileOpen && (
+              <motion.div initial={{opacity:0,y:-10}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-10}} transition={{duration:0.2}}
+                className="absolute top-full left-0 right-0 mt-2 mx-4 rounded-2xl overflow-hidden bg-black/90 border border-white/10 backdrop-blur-xl shadow-2xl">
+                <div className="p-5 flex flex-col gap-1">
+                  {navLinks.map((link,i)=>(
+                    <motion.a key={link.label} href={link.href} onClick={()=>setMobileOpen(false)}
+                      initial={{opacity:0,x:-16}} animate={{opacity:1,x:0}} transition={{delay:i*0.05}}
+                      className="py-2.5 px-3 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition-colors">
+                      {link.label}
+                    </motion.a>
+                  ))}
+                  {/* Mobile: profile row */}
+                  <button
+                    onClick={() => { setMobileOpen(false); handleUserClick(); }}
+                    className="mt-1 py-2.5 px-3 rounded-lg text-sm font-medium text-cyan-400 hover:bg-white/5 text-left transition-colors flex items-center gap-2"
+                  >
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                    </svg>
+                    {currentUser ? "My Profile" : "Log In"}
+                  </button>
+                  <button
+                    onClick={() => { setMobileOpen(false); openBooking(); }}
+                    className="mt-2 py-3 px-3 rounded-xl text-sm font-bold text-white text-center"
+                    style={{ background: "linear-gradient(135deg,#a855f7,#3b82f6)" }}
+                  >
+                    Let's Shoot 🎬
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </nav>
+      </motion.header>
+
+      {/* Profile Panel */}
+      <AnimatePresence>
+        {profileOpen && (
+          <ProfilePanel
+            onClose={() => setProfileOpen(false)}
+            openBooking={openBooking}
+          />
+        )}
+      </AnimatePresence>
+    </>
   );
 }
