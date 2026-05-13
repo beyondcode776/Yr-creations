@@ -80,7 +80,7 @@ export default function About() {
             <p className={`mt-6 text-lg leading-relaxed max-w-lg ${
               isDark ? 'text-gray-400' : 'text-gray-600'
             }`}>
-              Wire Creation is a premium production house that blends artistry with technology.
+              YR Creations is a premium production house that blends artistry with technology.
               From concept to final frame, we craft visual narratives that resonate with audiences
               and leave lasting impressions.
             </p>
